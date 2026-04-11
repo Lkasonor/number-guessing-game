@@ -4,19 +4,6 @@
         <meta charset="UTF-8">
         <title>The coolest number guessing game</title>
 
-        <!--
-        ===== Old simple layout (commented out by request) =====
-
-        <h1>The coolest number guessing game</h1>
-        <script src="script.js"></script>
-        <p>Try guessing number</p>
-        <input type="number" id="answer">
-        <p id="demo">Is that Correct</p>
-        <p id="demo2">Tried times: 0</p>
-        <p id="demo3">past guess: </p>
-        <button type="button" onclick="checkd()">Check?</button>
-        -->
-
         <style>
             * {
                 box-sizing: border-box;
@@ -27,18 +14,29 @@
                 margin: 0;
                 min-height: 100vh;
                 display: flex;
+                flex-direction: column;
                 align-items: center;
                 justify-content: center;
-                background: radial-gradient(circle at top, #4f46e5, #020617);
-                color: #e5e7eb;
+                gap: 24px;
+                padding: 32px 16px;
+                background: linear-gradient(160deg, #ffd6e7 0%, #c9b8ff 45%, #b8e8ff 100%);
+                color: #2d1b69;
+            }
+
+            .cards-row {
+                display: flex;
+                gap: 24px;
+                flex-wrap: wrap;
+                justify-content: center;
             }
 
             .card {
-                background: rgba(15, 23, 42, 0.9);
+                background: rgba(255, 255, 255, 0.75);
+                backdrop-filter: blur(12px);
                 padding: 24px 32px;
-                border-radius: 16px;
-                box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
-                border: 1px solid rgba(148, 163, 184, 0.4);
+                border-radius: 20px;
+                box-shadow: 0 8px 32px rgba(180, 120, 255, 0.18);
+                border: 1.5px solid rgba(255, 255, 255, 0.85);
                 width: min(90vw, 360px);
                 text-align: center;
             }
@@ -59,62 +57,221 @@
                 padding: 10px 12px;
                 margin-top: 8px;
                 margin-bottom: 12px;
-                border-radius: 10px;
-                border: 1px solid #4b5563;
-                background: #020617;
-                color: #e5e7eb;
+                border-radius: 12px;
+                border: 1.5px solid #d8b4fe;
+                background: rgba(255, 255, 255, 0.8);
+                color: #2d1b69;
                 outline: none;
                 font-size: 1rem;
             }
 
+            #answer::placeholder {
+                color: #a78bca;
+            }
+
             #answer:focus {
-                border-color: #6366f1;
-                box-shadow: 0 0 0 1px #6366f1;
+                border-color: #a855f7;
+                box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.2);
             }
 
             button {
-                padding: 10px 20px;
+                padding: 10px 24px;
                 border-radius: 999px;
                 border: none;
-                background: linear-gradient(135deg, #6366f1, #ec4899);
+                background: linear-gradient(135deg, #f472b6, #a855f7);
                 color: white;
-                font-weight: 600;
-                letter-spacing: 0.03em;
+                font-weight: 700;
+                letter-spacing: 0.04em;
                 cursor: pointer;
                 transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.1s ease;
                 margin-top: 4px;
+                font-size: 0.95rem;
             }
 
             button:hover {
-                filter: brightness(1.1);
-                box-shadow: 0 12px 25px rgba(79, 70, 229, 0.5);
-                transform: translateY(-1px);
+                filter: brightness(1.08);
+                box-shadow: 0 8px 20px rgba(168, 85, 247, 0.4);
+                transform: translateY(-2px);
             }
 
             button:active {
                 transform: translateY(1px) scale(0.98);
-                box-shadow: 0 4px 10px rgba(15, 23, 42, 0.8);
+                box-shadow: none;
             }
 
             .status {
                 margin-top: 10px;
                 font-size: 0.9rem;
-                color: #cbd5f5;
+                color: #6d28d9;
+            }
+
+            /* Past guesses list */
+            #guess-list {
+                list-style: none;
+                margin: 12px 0 0 0;
+                padding: 0;
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+                max-height: 320px;
+                overflow-y: auto;
+            }
+
+            #guess-list li {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                background: rgba(255, 255, 255, 0.55);
+                border: 1.5px solid rgba(216, 180, 254, 0.5);
+                border-radius: 10px;
+                padding: 8px 14px;
+                font-size: 0.95rem;
+            }
+
+            .guess-value {
+                font-weight: 600;
+                font-size: 1.1rem;
+            }
+
+            .badge {
+                font-size: 0.75rem;
+                font-weight: 700;
+                letter-spacing: 0.05em;
+                padding: 3px 10px;
+                border-radius: 999px;
+                text-transform: uppercase;
+            }
+
+            .badge.higher {
+                background: #d1fae5;
+                color: #065f46;
+                border: 1px solid #6ee7b7;
+            }
+
+            .badge.lower {
+                background: #ffe4e6;
+                color: #9f1239;
+                border: 1px solid #fda4af;
+            }
+
+            .empty-hint {
+                color: #a78bca;
+                font-size: 0.85rem;
+                margin-top: 12px;
+            }
+
+            /* Range bar */
+            .range-bar {
+                width: min(90vw, 760px);
+                background: rgba(255, 255, 255, 0.75);
+                backdrop-filter: blur(12px);
+                border: 1.5px solid rgba(255, 255, 255, 0.85);
+                border-radius: 20px;
+                box-shadow: 0 8px 32px rgba(180, 120, 255, 0.18);
+                padding: 18px 28px;
+                display: flex;
+                align-items: center;
+                gap: 16px;
+            }
+
+            .range-label {
+                font-size: 0.85rem;
+                color: #a78bca;
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
+
+            .range-label span {
+                color: #6d28d9;
+                font-weight: 700;
+            }
+
+            #range-slider {
+                flex: 1;
+                -webkit-appearance: none;
+                appearance: none;
+                height: 6px;
+                border-radius: 999px;
+                background: linear-gradient(to right, #f472b6, #a855f7);
+                outline: none;
+                cursor: pointer;
+            }
+
+            #range-slider::-webkit-slider-thumb {
+                -webkit-appearance: none;
+                appearance: none;
+                width: 20px;
+                height: 20px;
+                border-radius: 50%;
+                background: white;
+                box-shadow: 0 0 0 3px #a855f7;
+                cursor: pointer;
+                transition: box-shadow 0.15s ease;
+            }
+
+            #range-slider::-webkit-slider-thumb:hover {
+                box-shadow: 0 0 0 6px rgba(168, 85, 247, 0.25);
+            }
+
+            #range-slider::-moz-range-thumb {
+                width: 20px;
+                height: 20px;
+                border-radius: 50%;
+                background: white;
+                border: none;
+                box-shadow: 0 0 0 3px #a855f7;
+                cursor: pointer;
+            }
+
+            #range-input {
+                width: 80px;
+                padding: 8px 10px;
+                border-radius: 12px;
+                border: 1.5px solid #d8b4fe;
+                background: rgba(255, 255, 255, 0.8);
+                color: #2d1b69;
+                outline: none;
+                font-size: 0.95rem;
+                text-align: center;
+                flex-shrink: 0;
+            }
+
+            #range-input:focus {
+                border-color: #a855f7;
+                box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.2);
             }
         </style>
     </head>
     <body>
-        <div class="card">
-            <h1>The coolest number guessing game</h1>
-            <p>Guess a number between 0 and 99.</p>
+        <!-- Cards row -->
+        <div class="cards-row">
+            <!-- Game card -->
+            <div class="card">
+                <h1>The coolest number guessing game</h1>
+                <p id="range-hint">Guess a number between 0 and 99.</p>
 
-            <input type="number" id="answer" placeholder="Type your guess here">
+                <input type="number" id="answer" placeholder="Type your guess here" min="0" max="99">
 
-            <button type="button" onclick="checkd()">Check</button>
+                <button type="button" onclick="checkd()">Check</button>
 
-            <p id="demo" class="status">Is that correct?</p>
-            <p id="demo2" class="status">Tried times: 0</p>
-            <p id="demo3" class="status">Past guesses:</p>
+                <p id="demo" class="status">Is that correct?</p>
+                <p id="demo2" class="status">Tried times: 0</p>
+            </div>
+
+            <!-- Past guesses card -->
+            <div class="card">
+                <h1>Past guesses</h1>
+    
+                <ul id="guess-list"></ul>
+                <p id="empty-hint" class="empty-hint">No guesses yet.</p>
+            </div>
+        </div>
+
+        <!-- Range bar -->
+        <div class="range-bar">
+            <span class="range-label">Range: 0 – <span id="range-display">99</span></span>
+            <input type="range" id="range-slider" min="1" max="1000" value="99">
+            <input type="number" id="range-input" min="1" max="1000" value="99">
         </div>
 
         <script src="script.js"></script>
